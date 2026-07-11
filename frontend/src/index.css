@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: #f8fafc; /* slate-50 */
+  color: #0f172a; /* slate-900 */
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Slim scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(148 163 184 / 0.55);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(100 116 139 / 0.75);
+}
+
+/* React-markdown body — clean dashboard look */
+.markdown-body {
+  line-height: 1.75;
+  color: #0f172a;
+}
+.markdown-body h1 {
+  @apply text-2xl font-semibold mt-2 mb-4 text-slate-900;
+}
+.markdown-body h2 {
+  @apply text-lg font-semibold mt-6 mb-3 pb-1.5 border-b border-slate-200 text-slate-900;
+}
+.markdown-body h3 {
+  @apply text-base font-semibold mt-5 mb-2 text-slate-800;
+}
+.markdown-body p {
+  @apply my-2 text-slate-700;
+}
+.markdown-body ul {
+  @apply list-disc pl-6 my-2 space-y-1 text-slate-700;
+}
+.markdown-body ol {
+  @apply list-decimal pl-6 my-2 space-y-1 text-slate-700;
+}
+.markdown-body code {
+  @apply font-mono px-1.5 py-0.5 bg-slate-100 rounded text-[0.85em] text-brand-700;
+}
+.markdown-body blockquote {
+  @apply border-l-4 border-brand-300 pl-4 italic text-slate-600 my-3 bg-brand-50/40 py-1;
+}
+.markdown-body strong {
+  @apply font-semibold text-slate-900;
+}
+.markdown-body a {
+  @apply text-brand-600 hover:text-brand-700 underline;
+}
+
+/* ============================================================
+ * PDF.js viewer · paragraph linking
+ * ============================================================
+ * Minimal textLayer styles (pdfjs-dist v4 expects these). The
+ * textLayer is laid over the rendered canvas; spans are positioned
+ * absolutely with transparent text but stay selectable / clickable.
+ */
+.pdf-page {
+  position: relative;
+  margin: 0 auto 16px;
+  background: white;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+.pdf-page canvas {
+  display: block;
+}
+.pdf-page .textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 1;
+  line-height: 1;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+}
+.pdf-page .textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.pdf-page .textLayer span[data-pid] {
+  cursor: pointer;
+}
+.pdf-page .textLayer span[data-pid]:hover {
+  background: rgba(59, 130, 246, 0.18); /* blue-500 @ 18% */
+}
+.pdf-page .textLayer span.pdf-active-para {
+  background: rgba(250, 204, 21, 0.42); /* amber-300 @ 42% */
+}
+.pdf-page .textLayer span.pdf-search-hit {
+  background: rgba(16, 185, 129, 0.35); /* emerald-500 @ 35% */
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.6);
+  border-radius: 2px;
+}
+/* When the user has actively selected text we don't want the hover
+   tint to fight the native selection color. */
+.pdf-page .textLayer ::selection {
+  background: rgba(59, 130, 246, 0.45);
+}
+
+/* ============================================================
+ * Print mode · "Export quick-brief as PDF"
+ * ============================================================
+ * Triggered by the toolbar's "PDF" button (see Result.tsx
+ * ``handlePrintPdf``) which:
+ *   1. Walks up from #quick-brief-print-root and tags every ancestor
+ *      with .printing-ancestor.
+ *   2. Adds .printing-quick-brief to <body>.
+ *   3. Calls window.print().
+ *   4. Removes both on afterprint / mql change.
+ *
+ * The CSS below then hides EVERYTHING by default, and only re-displays:
+ *   - the ancestor chain (so the document tree leading down is alive)
+ *   - the quick-brief root itself and all its descendants.
+ * Using `display: none` (instead of `visibility: hidden`) means hidden
+ * siblings don't leave blank pages in the output.
+ */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+  html,
+  body {
+    height: auto !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+  /* 1. Nuke everything inside body. */
+  body.printing-quick-brief * {
+    display: none !important;
+  }
+  /* 2. Re-display the ancestor chain + the quick-brief subtree.
+   *    `display: revert` falls back to the browser default for that tag
+   *    (block for div / section, inline for span, etc). */
+  body.printing-quick-brief,
+  body.printing-quick-brief .printing-ancestor,
+  body.printing-quick-brief #quick-brief-print-root,
+  body.printing-quick-brief #quick-brief-print-root * {
+    display: revert !important;
+  }
+  /* 3. Strip on-screen card chrome. */
+  body.printing-quick-brief #quick-brief-print-root {
+    margin: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    border-radius: 0 !important;
+  }
+  body.printing-quick-brief #quick-brief-print-root,
+  body.printing-quick-brief #quick-brief-print-root * {
+    color: #0f172a !important;
+  }
+  /* 4. Page-break hygiene: keep section blocks together; never end a
+   *    page on a heading. */
+  #quick-brief-print-root section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  #quick-brief-print-root h1,
+  #quick-brief-print-root h2,
+  #quick-brief-print-root h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  /* Hide elements explicitly opted out of print (e.g. inline copy
+     buttons that aren't useful on paper). */
+  .no-print {
+    display: none !important;
+  }
+}

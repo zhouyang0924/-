@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: contract-analyzer
+    runtime: docker
+    plan: free
+    dockerContext: .
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: DEEPSEEK_BASE_URL
+        value: https://api.deepseek.com
+      - key: DEEPSEEK_MODEL
+        value: deepseek-chat
+      - key: DEEPSEEK_REASONER_MODEL
+        value: deepseek-reasoner
+      - key: DATA_DIR
+        value: /app/data
+      - key: UPLOAD_DIR
+        value: /app/data/uploads
+      - key: FIGURES_DIR
+        value: /app/data/figures
+      - key: DB_URL
+        value: sqlite+aiosqlite:////app/data/app.db
+      - key: MAX_UPLOAD_MB
+        value: "20"
+      - key: CORS_ORIGINS
+        value: ""
+      - key: AUTH_TOKEN
+        sync: false

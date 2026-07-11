@@ -1,0 +1,32 @@
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+pydantic==2.9.2
+pydantic-settings==2.6.1
+python-multipart==0.0.17
+sqlalchemy==2.0.36
+aiosqlite==0.20.0
+greenlet==3.1.1
+openai==1.55.3
+pymupdf==1.24.14
+pdfplumber==0.11.4
+python-docx==1.1.2
+# PDF report generation. Reportlab ships built-in CID fonts (STSong-Light,
+# STHeitiSC-Light, STKaitiSC-Regular) that handle simplified-Chinese
+# without an external TTF, which keeps the Docker image lean.
+reportlab==4.2.5
+# Password hashing for the user-account system (P0-1). passlib gives us
+# rehash-on-login + algorithm migration for free; bcrypt pinned <5.0
+# because passlib 1.7.x reads ``bcrypt.__about__.__version__`` which was
+# removed upstream in 5.x (the warning is harmless but we'd rather not
+# emit it on every startup).
+passlib[bcrypt]==1.7.4
+bcrypt==4.3.0
+pytesseract==0.3.13
+Pillow==11.0.0
+sse-starlette==2.1.3
+python-dotenv==1.0.1
+httpx==0.27.2
+
+# Tests (kept in main requirements so CI / local share the same pin)
+pytest==8.3.4
+pytest-asyncio==0.24.0

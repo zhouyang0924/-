@@ -1,0 +1,9 @@
+[tool.pytest.ini_options]
+# Single source of truth for pytest config. We set ``asyncio_mode = auto``
+# so individual tests don't have to remember ``@pytest.mark.asyncio``.
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
